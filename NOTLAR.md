@@ -14,8 +14,10 @@ mydealz fırsatlarını Türkçe Telegram mesajı olarak gönderen bot. Kurulum 
 - Gerçek tarama çalıştı: 11 fırsat gönderildi, aynı ilan ikinci kez gitmedi.
 - Gemini 503 verirse 3 ve 8 saniye sonra yeniden denenir, yine olmazsa ilan Almanca gider. Testle doğrulandı, gerçek yoğunlukta görülmedi.
 - Tarama sürerken birkaç kez daha başlatılırsa GitHub sıradakini iptal eder ("cancelled"), hata değildir.
+- Zamanlama: cron-job.org'daki "Fiyat botu" görevi 5 dakikada bir `fiyatbot.yml` iş akışını GitHub API'siyle (`workflow_dispatch`, `test: false`) başlatır. 29.12.2026 16:50 UTC'de otomatik tarama doğrulandı.
+- GitHub'ın kendi zamanlaması da çalışıyor ama seyrek (29.12.2026'da 16:50 UTC'ye kadar yalnızca iki kez). Dış zamanlayıcı bu yüzden gerekli.
+- cron-job.org, yalnızca bu depoya Actions yazma yetkisi olan `fiyat-botu-zamanlayici` adlı GitHub anahtarını kullanır. Test run 401 verirse anahtar geçersizdir: GitHub'da yenilenip görevin Authorization başlığına (`Bearer` + boşluk + anahtar) yapıştırılır.
 
 ## Açık işler
 
-- Beş dakikalık zamanlama 29.12.2026 00:45 UTC'de henüz hiç tetiklenmemişti, o ana kadarki taramalar elle başlatıldı. Önce Actions sayfasında "schedule" ile başlayan çalışma var mı bak.
-- Başlamıyorsa öneri: cron-job.org gibi dış bir zamanlayıcı, yalnızca bu depoya yetkili bir GitHub anahtarıyla.
+- GitHub anahtarının süresi 31.12.2027 olarak planlandı (GitHub'daki tarihi kontrol et). Bitmeden yenilenmezse cron-job.org taramaları durur.
