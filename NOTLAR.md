@@ -20,4 +20,4 @@ mydealz fırsatlarını Türkçe Telegram mesajı olarak gönderen bot. Kurulum 
 
 ## Açık işler
 
-- GitHub anahtarının süresi 31.12.2027 olarak planlandı (GitHub'daki tarihi kontrol et). Bitmeden yenilenmezse cron-job.org taramaları durur.
+- GitHub anahtarının süresi 29.12.2027'de bitiyor. Bitmeden yenilenmezse cron-job.org taramaları durur.
