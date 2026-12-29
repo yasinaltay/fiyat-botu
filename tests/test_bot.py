@@ -294,3 +294,20 @@ def test_translation(monkeypatch):
 
     for answer in (429, [], {"urun": ""}, {"urun": None}, "metin"):
         assert "PUMA Trinkflasche" in source.finds(lambda *_: True, now)[0].text
+
+
+def test_translation_retries_when_busy(monkeypatch):
+    translator, waits, calls = Translator("k", "m"), [], []
+    monkeypatch.setattr("fiyatbot.translate.time.sleep", waits.append)
+
+    def summarize(title, body):
+        calls.append(title)
+        if len(calls) <= busy:
+            raise ApiError("Gemini HTTP 503", 503)
+        return Summary("Kulaklık")
+
+    monkeypatch.setattr(translator, "summarize", summarize)
+    busy = 2
+    assert translator.summarize_or_original("Kopfhörer", "").product == "Kulaklık" and waits == [3, 8]
+    busy = 99
+    assert translator.summarize_or_original("Kopfhörer", "").product == "Kopfhörer"

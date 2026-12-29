@@ -4,6 +4,10 @@ import requests
 class ApiError(Exception):
     """Mesajı güvenle gösterilebilir: URL'yi, dolayısıyla anahtarı içermez."""
 
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
+
 
 def fetch(service: str, method: str, url: str, **kwargs) -> requests.Response:
     try:
@@ -13,7 +17,8 @@ def fetch(service: str, method: str, url: str, **kwargs) -> requests.Response:
         raise ApiError(f"{service} bağlantı hatası ({type(exc).__name__})") from None
     if response.status_code != 200:
         hint = {402: ": abonelik/ödeme sorunu", 429: ": istek hakkı doldu"}
-        raise ApiError(f"{service} HTTP {response.status_code}{hint.get(response.status_code, '')}")
+        raise ApiError(f"{service} HTTP {response.status_code}{hint.get(response.status_code, '')}",
+                       response.status_code)
     return response
 
 

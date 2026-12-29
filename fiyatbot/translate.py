@@ -2,6 +2,7 @@
 import json
 import logging
 import re
+import time
 from dataclasses import dataclass
 
 from .http import ApiError, call
@@ -69,8 +70,11 @@ class Translator:
                        coupon if coupon and coupon in post else "")  # uydurma kod gösterme
 
     def summarize_or_original(self, title: str, body: str) -> Summary:
-        try:
-            return self.summarize(title, body)
-        except ApiError as exc:
-            log.warning("Çevrilemedi, Almanca gönderiliyor: %s", exc)
-            return Summary(title)
+        for wait in (3, 8, None):  # 503: servis anlık yoğun, biraz sonra yeniden dene
+            try:
+                return self.summarize(title, body)
+            except ApiError as exc:
+                if exc.status != 503 or wait is None:
+                    log.warning("Çevrilemedi, Almanca gönderiliyor: %s", exc)
+                    return Summary(title)
+            time.sleep(wait)
